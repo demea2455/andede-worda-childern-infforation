@@ -384,7 +384,7 @@
     <div class="header">
         <h1>አነደድ ወረዳ ሴቶች፣ ህፃናትና ማህበራዊ ጉዳይ ጽ/ቤት</h1>
         <h3>Aneded Woreda Women, Children and Social Affairs Office</h3>
-        <p>📋 የህፃናት መረጃ መመልከቻ ሲስተም (222 ህፃናት)</p><br>
+        <p>📋 የህፃናት / ተማሪዎች መረጃ መመልከቻ ሲስተም</p><br>
         <span id="modeBadge" class="mode-badge">👁️ ለእይታ ብቻ (View Only)</span>
         <span id="syncStatus" class="sync-status">⏳ መረጃዎችን በመጫን ላይ...</span>
         <button id="adminToggleBtn" type="button" class="admin-top-btn" onclick="handleAdminButton()">🔑 አድሚን ግባ (Edit)</button>
@@ -394,7 +394,7 @@
         <div class="stats-grid">
             <div class="stat-card">
                 <h4>ጠቅላላ የተመዘገቡ ህፃናት</h4>
-                <span id="totalCount">222</span>
+                <span id="totalCount">0</span>
             </div>
             <div class="stat-card male">
                 <h4>ወንድ ህፃናት</h4>
@@ -412,18 +412,14 @@
 
         <!-- ለአድሚን ብቻ የሚታይ የመመዝገቢያ እና ማስተካከያ ቅጽ -->
         <div id="adminPanel">
-            <div id="formTitle" class="form-section-title">➕ አዲስ የህፃን መረጃ መመዝገቢያ / ማስተካከያ ቅጽ</div>
+            <div id="formTitle" class="form-section-title">➕ አዲስ የህፃን / ተማሪ መረጃ መመዝገቢያ ወይም ማስተካከያ ቅጽ</div>
             <form id="childForm">
                 <input type="hidden" id="editIndex">
                 <input type="hidden" id="editFirebaseKey">
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>የህፃኑ ሙሉ ስም *</label>
+                        <label>የህፃኑ / የተማሪው ሙሉ ስም *</label>
                         <input type="text" id="childName" placeholder="ሙሉ ስም ያስገቡ" required>
-                    </div>
-                    <div class="form-group">
-                        <label>የብሔራዊ መታወቂያ (FAN ቁጥር)</label>
-                        <input type="text" id="fanNumber" placeholder="የ FAN ቁጥር ያስገቡ">
                     </div>
                     <div class="form-group">
                         <label>ፆታ *</label>
@@ -491,19 +487,19 @@
                         <input type="tel" id="phone" placeholder="09...">
                     </div>
                     <div class="form-group">
-                        <label>ማስታወሻ</label>
-                        <input type="text" id="supportNote" placeholder="ማስታወሻ">
+                        <label>የብሔራዊ መታወቂያ (FAN ቁጥር)</label>
+                        <input type="text" id="fanNumber" placeholder="የ FAN ቁጥር ያስገቡ">
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" id="submitBtn" class="submit-btn">መረጃውን መዝግብ / አድስ</button>
+                    <button type="submit" id="submitBtn" class="submit-btn">➕ መረጃውን መዝግብ / አድስ</button>
                     <button type="button" id="cancelEditBtn" class="cancel-btn" onclick="cancelEdit()">ሰርዝ</button>
                 </div>
             </form>
         </div>
 
         <div class="action-bar">
-            <input type="text" id="searchInput" onkeyup="searchChild()" placeholder="🔍 በተራ ቁጥር፣ በህፃኑ ስም፣ በFAN ቁጥር ወይም በቀበሌ ይፈልጉ...">
+            <input type="text" id="searchInput" onkeyup="searchChild()" placeholder="🔍 በተራ ቁጥር፣ በህፃኑ ስም፣ በቀበሌ ወይም በFAN ቁጥር ይፈልጉ...">
             <button id="exportBtn" type="button" class="export-btn" onclick="exportToCSV()">📥 CSV አውርድ</button>
         </div>
 
@@ -513,7 +509,6 @@
                     <tr>
                         <th>ተ.ቁ</th>
                         <th>የህፃኑ ሙሉ ስም</th>
-                        <th>የብሔራዊ መታወቂያ (FAN ቁጥር)</th>
                         <th>ፆታ</th>
                         <th>ዕድሜ/ክፍል</th>
                         <th>ቀበሌ</th>
@@ -521,7 +516,7 @@
                         <th>ትምህርት</th>
                         <th>የአሳዳጊ ስም</th>
                         <th>ስልክ</th>
-                        <th>ማስታወሻ</th>
+                        <th>የብሔራዊ መታወቂያ (FAN ቁጥር)</th>
                         <th class="admin-col">ድርጊት</th>
                     </tr>
                 </thead>
@@ -813,14 +808,21 @@
             status: "መደበኛ",
             education: "በትምህርት ላይ",
             guardianName: "-",
-            phone: "-",
-            supportNote: "-"
+            phone: "-"
         }));
     }
 
     let dbRef = null;
     let isAdmin = sessionStorage.getItem('isAdminLoggedIn') === 'true';
     let childrenData = buildInitialRecords();
+
+    function normalizeRecords(list) {
+        return list.map((item, idx) => ({
+            ...item,
+            teraNo: idx + 1,
+            fanNumber: item.fanNumber || "-"
+        }));
+    }
 
     function applyAdminModeUI() {
         const badge = document.getElementById('modeBadge');
@@ -830,7 +832,7 @@
         const adminCols = document.querySelectorAll('.admin-col');
 
         if (isAdmin) {
-            badge.textContent = "✏️ የአድሚን ሁኔታ (Edit Enabled - demeke)";
+            badge.textContent = "✏️ የአድሚን ሁኔታ (Edit & Add Enabled)";
             badge.classList.add('admin');
             btn.textContent = "🔒 አድሚን ውጣ";
             panel.style.display = "block";
@@ -891,23 +893,22 @@
             dbRef.on('value', (snapshot) => {
                 const raw = snapshot.val();
                 if (raw && Object.keys(raw).length > 0) {
-                    childrenData = Object.entries(raw).slice(0, 222).map(([fbKey, item], idx) => ({
+                    const loaded = Object.entries(raw).map(([fbKey, item]) => ({
                         ...item,
-                        _fbKey: fbKey,
-                        teraNo: idx + 1,
-                        fanNumber: item.fanNumber || "-"
+                        _fbKey: fbKey
                     }));
-                    if (statusEl) statusEl.textContent = "☁️ ከ Firebase ዳታቤዝ የተጫነ (222 ህፃናት)";
+                    childrenData = normalizeRecords(loaded);
+                    if (statusEl) statusEl.textContent = `☁️ ከ Firebase ዳታቤዝ የተጫነ (${childrenData.length} ህፃናት)`;
                 } else {
                     childrenData = buildInitialRecords();
-                    if (statusEl) statusEl.textContent = "📋 የተመዘገቡ መረጃዎች (222 ህፃናት)";
+                    if (statusEl) statusEl.textContent = `📋 የተመዘገቡ መረጃዎች (${childrenData.length} ህፃናት)`;
                 }
                 displayData();
             }, () => {
-                if (statusEl) statusEl.textContent = "📋 የተመዘገቡ መረጃዎች (222 ህፃናት)";
+                if (statusEl) statusEl.textContent = `📋 የተመዘገቡ መረጃዎች (${childrenData.length} ህፃናት)`;
             });
         } catch (err) {
-            if (statusEl) statusEl.textContent = "📋 የተመዘገቡ መረጃዎች (222 ህፃናት)";
+            if (statusEl) statusEl.textContent = `📋 የተመዘገቡ መረጃዎች (${childrenData.length} ህፃናት)`;
         }
     }
 
@@ -928,7 +929,6 @@
             row.innerHTML = `
                 <td><strong>${child.teraNo || (idx + 1)}</strong></td>
                 <td><strong>${escapeHtml(child.name)}</strong></td>
-                <td class="fan-code">${escapeHtml(child.fanNumber || '-')}</td>
                 <td>${escapeHtml(child.gender)}</td>
                 <td>${escapeHtml(String(child.age || '-'))}</td>
                 <td>${escapeHtml(child.kebele || '-')}</td>
@@ -936,7 +936,7 @@
                 <td>${escapeHtml(child.education || '-')}</td>
                 <td>${escapeHtml(child.guardianName || '-')}</td>
                 <td>${escapeHtml(child.phone || '-')}</td>
-                <td>${escapeHtml(child.supportNote || '-')}</td>
+                <td class="fan-code">${escapeHtml(child.fanNumber || '-')}</td>
                 <td class="admin-col" style="display:${isAdmin ? 'table-cell' : 'none'}">
                     <div class="action-btns">
                         <button type="button" class="edit-btn" onclick="startEdit(${realIndex})">✏️ አርም</button>
@@ -1000,7 +1000,6 @@
         document.getElementById('editIndex').value = index;
         document.getElementById('editFirebaseKey').value = child._fbKey || '';
         document.getElementById('childName').value = child.name || '';
-        document.getElementById('fanNumber').value = (child.fanNumber && child.fanNumber !== '-') ? child.fanNumber : '';
         document.getElementById('gender').value = child.gender || '';
         document.getElementById('age').value = child.age || '';
         setKebeleField(child.kebele || 'አነደድ ወረዳ');
@@ -1008,7 +1007,7 @@
         document.getElementById('education').value = child.education || 'በትምህርት ላይ';
         document.getElementById('guardianName').value = (child.guardianName && child.guardianName !== '-') ? child.guardianName : '';
         document.getElementById('phone').value = (child.phone && child.phone !== '-') ? child.phone : '';
-        document.getElementById('supportNote').value = (child.supportNote && child.supportNote !== '-') ? child.supportNote : '';
+        document.getElementById('fanNumber').value = (child.fanNumber && child.fanNumber !== '-') ? child.fanNumber : '';
 
         document.getElementById('formTitle').textContent = `✏️ ማስተካከያ - ተ.ቁ ${child.teraNo || (index + 1)} (${child.name})`;
         const submitBtn = document.getElementById('submitBtn');
@@ -1022,9 +1021,9 @@
         document.getElementById('childForm').reset();
         document.getElementById('editIndex').value = '';
         document.getElementById('editFirebaseKey').value = '';
-        document.getElementById('formTitle').textContent = '➕ አዲስ የህፃን መረጃ መመዝገቢያ / ማስተካከያ ቅጽ';
+        document.getElementById('formTitle').textContent = '➕ አዲስ የህፃን / ተማሪ መረጃ መመዝገቢያ ወይም ማስተካከያ ቅጽ';
         const submitBtn = document.getElementById('submitBtn');
-        submitBtn.textContent = 'መረጃውን መዝግብ / አድስ';
+        submitBtn.textContent = '➕ መረጃውን መዝግብ / አድስ';
         submitBtn.classList.remove('editing');
         document.getElementById('cancelEditBtn').style.display = 'none';
         toggleCustomKebele();
@@ -1039,7 +1038,6 @@
 
         const payload = {
             name: document.getElementById('childName').value.trim(),
-            fanNumber: document.getElementById('fanNumber').value.trim() || '-',
             gender: document.getElementById('gender').value,
             age: document.getElementById('age').value.trim() || '-',
             kebele: getSelectedKebele() || 'አነደድ ወረዳ',
@@ -1047,7 +1045,7 @@
             education: document.getElementById('education').value,
             guardianName: document.getElementById('guardianName').value.trim() || '-',
             phone: document.getElementById('phone').value.trim() || '-',
-            supportNote: document.getElementById('supportNote').value.trim() || '-',
+            fanNumber: document.getElementById('fanNumber').value.trim() || '-',
             updatedAt: new Date().toISOString()
         };
 
@@ -1062,24 +1060,23 @@
                 });
             } else {
                 childrenData[idx] = { ...target, ...payload };
+                childrenData = normalizeRecords(childrenData);
                 cancelEdit();
                 displayData();
                 alert('መረጃው ተስተካክሏል!');
             }
         } else {
-            if (childrenData.length >= 222) {
-                alert('ዝርዝሩ 222 ህፃናት ላይ ደርሷል፤ ነባር መረጃን በ "✏️ አርም" ማስተካከል ይችላሉ።');
-                return;
-            }
             if (dbRef) {
                 dbRef.push(payload).then(() => {
                     cancelEdit();
-                    alert('መረጃው በ Firebase ተመዝግቧል!');
+                    alert('አዲስ ተማሪ/ህፃን በ Firebase ተመዝግቧል!');
                 });
             } else {
-                childrenData.push({ ...payload, teraNo: childrenData.length + 1 });
+                childrenData.push(payload);
+                childrenData = normalizeRecords(childrenData);
                 cancelEdit();
                 displayData();
+                alert('አዲስ ተማሪ/ህፃን ተመዝግቧል!');
             }
         }
     });
@@ -1092,7 +1089,7 @@
             dbRef.child(target._fbKey).remove();
         } else {
             childrenData.splice(index, 1);
-            childrenData.forEach((c, i) => c.teraNo = i + 1);
+            childrenData = normalizeRecords(childrenData);
             displayData();
         }
     }
@@ -1112,11 +1109,10 @@
 
     function exportToCSV() {
         if (!isAdmin) return;
-        const headers = ['ተ.ቁ', 'የህፃኑ ሙሉ ስም', 'የብሔራዊ መታወቂያ (FAN ቁጥር)', 'ፆታ', 'ዕድሜ/ክፍል', 'ቀበሌ', 'የህፃኑ ሁኔታ', 'የትምህርት ሁኔታ', 'የአሳዳጊ ስም', 'ስልክ', 'ማስታወሻ'];
+        const headers = ['ተ.ቁ', 'የህፃኑ ሙሉ ስም', 'ፆታ', 'ዕድሜ/ክፍል', 'ቀበሌ', 'የህፃኑ ሁኔታ', 'የትምህርት ሁኔታ', 'የአሳዳጊ ስም', 'ስልክ', 'የብሔራዊ መታወቂያ (FAN ቁጥር)'];
         const rows = childrenData.map((child, idx) => [
             child.teraNo || (idx + 1),
             `"${String(child.name || '').replace(/"/g, '""')}"`,
-            `"${String(child.fanNumber || '-').replace(/"/g, '""')}"`,
             `"${String(child.gender || '').replace(/"/g, '""')}"`,
             `"${String(child.age || '').replace(/"/g, '""')}"`,
             `"${String(child.kebele || '').replace(/"/g, '""')}"`,
@@ -1124,13 +1120,13 @@
             `"${String(child.education || '').replace(/"/g, '""')}"`,
             `"${String(child.guardianName || '').replace(/"/g, '""')}"`,
             `"${String(child.phone || '').replace(/"/g, '""')}"`,
-            `"${String(child.supportNote || '').replace(/"/g, '""')}"`
+            `"${String(child.fanNumber || '-').replace(/"/g, '""')}"`
         ]);
         const csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
-        link.download = `Aneded_Woreda_Children_222_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.download = `Aneded_Woreda_Children_${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
