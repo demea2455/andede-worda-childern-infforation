@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አነደድ ወረዳ ሴቶች፣ ህፃናትና ማህበራዊ ጉዳይ ጽ/ቤት - የህፃናት መረጃ ሲስተም</title>
+    <style>
+        :root {
+            --primary-color: #1b4f72;
+            --secondary-color: #2874a6;
+            --accent-color: #27ae60;
+            --edit-color: #d35400;
+            --bg-color: #f0f4f8;
+            --text-color: #2c3e50;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 10px;
+            color: var(--text-color);
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 4px solid #f1c40f;
+            position: relative;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 19px;
+            line-height: 1.4;
+        }
+        .header h3 {
+            margin: 4px 0 0 0;
+            font-size: 13px;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 13px;
+            background: rgba(255,255,255,0.18);
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+        }
+        .mode-badge {
+            display: inline-block;
+            margin-top: 8px;
+            background: #f1c40f;
+            color: #1b4f72;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 3px 12px;
+            border-radius: 12px;
+        }
+        .mode-badge.admin {
+            background: #2ecc71;
+            color: #ffffff;
+        }
+        .sync-status {
+            display: block;
+            margin-top: 6px;
+            font-size: 11px;
+            color: #fdebd0;
+        }
+        .admin-top-btn {
+            margin-top: 10px;
+            background: rgba(0,0,0,0.25);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.45);
+            padding: 6px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .admin-top-btn:hover {
+            background: rgba(0,0,0,0.4);
+        }
+        .content {
+            padding: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .content {
+                padding: 25px;
+            }
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border-left: 4px solid var(--secondary-color);
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .stat-card.female { border-left-color: #e84393; }
+        .stat-card.male { border-left-color: #0984e3; }
+        .stat-card.ovc { border-left-color: #e67e22; }
+        .stat-card h4 {
+            margin: 0;
+            font-size: 12px;
+            color: #636e72;
+        }
+        .stat-card span {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* ለአድሚን ብቻ የሚታይ ክፍል */
+        #adminPanel {
+            display: none;
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .form-section-title {
+            font-size: 16px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+        input, select {
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        #customKebele {
+            margin-top: 6px;
+            display: none;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .submit-btn {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            flex: 1;
+        }
+        .submit-btn.editing {
+            background-color: var(--edit-color);
+        }
+        .cancel-btn {
+            background-color: #7f8c8d;
+            color: white;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .action-bar {
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .action-bar input {
+            flex: 1;
+            min-width: 220px;
+            padding: 11px 14px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .export-btn {
+            display: none;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 13px;
+        }
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: #fef3c7;
+            color: #92400e;
+            white-space: nowrap;
+        }
+        .fan-code {
+            font-family: monospace;
+            font-weight: 600;
+            color: #1b4f72;
+            white-space: nowrap;
+        }
+        .admin-col {
+            display: none;
+        }
+        .action-btns {
+            display: flex;
+            gap: 5px;
+            flex-wrap: nowrap;
+        }
+        .edit-btn {
+            background-color: var(--edit-color);
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            font-size: 12px;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+
+        /* የአድሚን መግቢያ Modal */
+        #loginModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .modal-box {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .modal-box h3 {
+            margin: 0 0 15px 0;
+            color: var(--primary-color);
+        }
+        .modal-group {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+        .modal-group input {
+            width: 100%;
+        }
+        .modal-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .modal-login-btn {
+            flex: 1;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-close-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .error-msg {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>አነደድ ወረዳ ሴቶች፣ ህፃናትና ማህበራዊ ጉዳይ ጽ/ቤት</h1>
+        <h3>Aneded Woreda Women, Children and Social Affairs Office</h3>
+        <p>📋 የህፃናት መረጃ መመልከቻ ሲስተም (222 ህፃናት)</p><br>
+        <span id="modeBadge" class="mode-badge">👁️ ለእይታ ብቻ (View Only)</span>
+        <span id="syncStatus" class="sync-status">⏳ መረጃዎችን በመጫን ላይ...</span>
+        <button id="adminToggleBtn" type="button" class="admin-top-btn" onclick="handleAdminButton()">🔑 አድሚን ግባ (Edit)</button>
+    </div>
+
+    <div class="content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>ጠቅላላ የተመዘገቡ ህፃናት</h4>
+                <span id="totalCount">222</span>
+            </div>
+            <div class="stat-card male">
+                <h4>ወንድ ህፃናት</h4>
+                <span id="maleCount">0</span>
+            </div>
+            <div class="stat-card female">
+                <h4>ሴት ህፃናት</h4>
+                <span id="femaleCount">0</span>
+            </div>
+            <div class="stat-card ovc">
+                <h4>ልዩ ድጋፍ የሚሹ (OVC)</h4>
+                <span id="ovcCount">0</span>
+            </div>
+        </div>
+
+        <!-- ለአድሚን ብቻ የሚታይ የመመዝገቢያ እና ማስተካከያ ቅጽ -->
+        <div id="adminPanel">
+            <div id="formTitle" class="form-section-title">➕ አዲስ የህፃን መረጃ መመዝገቢያ / ማስተካከያ ቅጽ</div>
+            <form id="childForm">
+                <input type="hidden" id="editIndex">
+                <input type="hidden" id="editFirebaseKey">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>የህፃኑ ሙሉ ስም *</label>
+                        <input type="text" id="childName" placeholder="ሙሉ ስም ያስገቡ" required>
+                    </div>
+                    <div class="form-group">
+                        <label>የብሔራዊ መታወቂያ (FAN ቁጥር)</label>
+                        <input type="text" id="fanNumber" placeholder="የ FAN ቁጥር ያስገቡ">
+                    </div>
+                    <div class="form-group">
+                        <label>ፆታ *</label>
+                        <select id="gender" required>
+                            <option value="">ይምረጡ...</option>
+                            <option value="ወንድ">ወንድ</option>
+                            <option value="ሴት">ሴት</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ዕድሜ / ክፍል *</label>
+                        <input type="text" id="age" placeholder="ለምሳሌ፡ 01 / 7" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ቀበሌ / ጎጥ *</label>
+                        <select id="kebeleSelect" onchange="toggleCustomKebele()" required>
+                            <option value="አነደድ ወረዳ">አነደድ ወረዳ (ጠቅላላ)</option>
+                            <option value="ማልጋሽ (Malgash)">ማልጋሽ (Malgash)</option>
+                            <option value="አምበር ዙሪያ (Amber Zuriya)">አምበር ዙሪያ (Amber Zuriya)</option>
+                            <option value="አምበር 01 (Amber 01)">አምበር 01 (Amber 01)</option>
+                            <option value="ዳገት (Daget)">ዳገት (Daget)</option>
+                            <option value="ሰንደባ (Sendeba)">ሰንደባ (Sendeba)</option>
+                            <option value="ዘንክር (Zenkir)">ዘንክር (Zenkir)</option>
+                            <option value="ሸምቡርማ (Shemburma)">ሸምቡርማ (Shemburma)</option>
+                            <option value="ጉዳልማ ከተማ (Gudalma Ketema)">ጉዳልማ ከተማ (Gudalma Ketema)</option>
+                            <option value="ጉዳልማ ዙሪያ (Gudalma Zuriya)">ጉዳልማ ዙሪያ (Gudalma Zuriya)</option>
+                            <option value="ገንቱዋ (Gentuwa)">ገንቱዋ (Gentuwa)</option>
+                            <option value="እነቂይ (Enakiy)">እነቂይ (Enakiy)</option>
+                            <option value="ታላክ አምቢያ (Talake Ambia)">ታላክ አምቢያ (Talake Ambia)</option>
+                            <option value="ጃማ ከተማ (Jama Ketema)">ጃማ ከተማ (Jama Ketema)</option>
+                            <option value="ጃማ ዙሪያ (Jama Zuriya)">ጃማ ዙሪያ (Jama Zuriya)</option>
+                            <option value="አደሰጋ (Adesega)">አደሰጋ (Adesega)</option>
+                            <option value="የጎራ (Yegora)">የጎራ (Yegora)</option>
+                            <option value="ጥቁር አደብር (Tikure Adebir)">ጥቁር አደብር (Tikure Adebir)</option>
+                            <option value="OTHER">ሌላ ቀበሌ</option>
+                        </select>
+                        <input type="text" id="customKebele" placeholder="የቀበሌውን ስም ያስገቡ">
+                    </div>
+                    <div class="form-group">
+                        <label>የህፃኑ ሁኔታ *</label>
+                        <select id="status" required>
+                            <option value="መደበኛ">መደበኛ</option>
+                            <option value="ሙሉ ወላጅ አልባ">ሙሉ ወላጅ አልባ</option>
+                            <option value="አንድ ወላጅ የሌለው">አንድ ወላጅ የሌለው</option>
+                            <option value="በኢኮኖሚ ችግር ውስጥ ያለ">በኢኮኖሚ ችግር ውስጥ ያለ</option>
+                            <option value="የአካል ጉዳተኛ">የአካል ጉዳተኛ</option>
+                            <option value="ጥቃት የደረሰበት/የተጋለጠ">ጥቃት የደረሰበት/የተጋለጠ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>የትምህርት ሁኔታ *</label>
+                        <select id="education" required>
+                            <option value="በትምህርት ላይ">በትምህርት ላይ</option>
+                            <option value="ከትምህርት ያቋረጠ">ከትምህርት ያቋረጠ</option>
+                            <option value="ዕድሜው ያልደረሰ">ዕድሜው ያልደረሰ</option>
+                            <option value="ያልተማረ">ያልተማረ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>የአሳዳጊ ስም</label>
+                        <input type="text" id="guardianName" placeholder="የአሳዳጊ ስም">
+                    </div>
+                    <div class="form-group">
+                        <label>ስልክ ቁጥር</label>
+                        <input type="tel" id="phone" placeholder="09...">
+                    </div>
+                    <div class="form-group">
+                        <label>ማስታወሻ</label>
+                        <input type="text" id="supportNote" placeholder="ማስታወሻ">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="submitBtn" class="submit-btn">መረጃውን መዝግብ / አድስ</button>
+                    <button type="button" id="cancelEditBtn" class="cancel-btn" onclick="cancelEdit()">ሰርዝ</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="action-bar">
+            <input type="text" id="searchInput" onkeyup="searchChild()" placeholder="🔍 በተራ ቁጥር፣ በህፃኑ ስም፣ በFAN ቁጥር ወይም በቀበሌ ይፈልጉ...">
+            <button id="exportBtn" type="button" class="export-btn" onclick="exportToCSV()">📥 CSV አውርድ</button>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ተ.ቁ</th>
+                        <th>የህፃኑ ሙሉ ስም</th>
+                        <th>የብሔራዊ መታወቂያ (FAN ቁጥር)</th>
+                        <th>ፆታ</th>
+                        <th>ዕድሜ/ክፍል</th>
+                        <th>ቀበሌ</th>
+                        <th>የህፃኑ ሁኔታ</th>
+                        <th>ትምህርት</th>
+                        <th>የአሳዳጊ ስም</th>
+                        <th>ስልክ</th>
+                        <th>ማስታወሻ</th>
+                        <th class="admin-col">ድርጊት</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        አነደድ ወረዳ ሴቶች፣ ህፃናትና ማህበራዊ ጉዳይ ጽ/ቤት &copy; 2019 ዓ.ም (2026)
+    </div>
+</div>
+
+<!-- የአድሚን መግቢያ Modal -->
+<div id="loginModal">
+    <div class="modal-box">
+        <h3>🔐 የአድሚን መግቢያ</h3>
+        <form id="adminLoginForm">
+            <div class="modal-group">
+                <label>Username</label>
+                <input type="text" id="adminUser" autocomplete="username" required>
+            </div>
+            <div class="modal-group">
+                <label>Password</label>
+                <input type="password" id="adminPass" autocomplete="current-password" required>
+            </div>
+            <div id="loginError" class="error-msg">❌ Username ወይም Password ተሳስቷል!</div>
+            <div class="modal-btns">
+                <button type="submit" class="modal-login-btn">ግባ</button>
+                <button type="button" class="modal-close-btn" onclick="closeLoginModal()">ዝጋ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Firebase Compat SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+    const VALID_USER = "demeke";
+    const VALID_PASS = "092455";
+
+    const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBxijPL4RGGVv_n78RVPGfP7_6rTXa0f3g",
+        authDomain: "andedchild.firebaseapp.com",
+        databaseURL: "https://andedchild-default-rtdb.firebaseio.com",
+        projectId: "andedchild",
+        storageBucket: "andedchild.firebasestorage.app",
+        messagingSenderId: "120051630360",
+        appId: "1:120051630360:web:23d845182fae8b1f1d9e6d",
+        measurementId: "G-Y3YVTHKR4L"
+    };
+
+    const RAW_IMPORT_RECORDS = [
+        { name: "ዘላለም ዋጋ ቃል", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 7" },
+        { name: "ራህማኤል አበበ አዳነ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 3" },
+        { name: "እመቤቴል አበበ ጊዮን", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 3" },
+        { name: "ሃናዮት አልማዘው አዋቂሰው", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ይክኑት ላላስቲ ሀይሉ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ሊቃመላኩ አስረስ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 4" },
+        { name: "ፍቅረአዲስ አዳነው ቃል", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "ላፍማት ሙሉፈር ዳኛቸው", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 5" },
+        { name: "ሚዛነት ሞላ መቆያ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "ላዋይሽ እንዳለው ሞላ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 2" },
+        { name: "ዳንነት ዘውዱ ቃሉ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 5" },
+        { name: "ይትአለም ዳኜ ሌሎች", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 7" },
+        { name: "አድናኤም ሰለለ ወንድሙ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 5" },
+        { name: "ይሁኔ ሪጋ ታደሰ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 4" },
+        { name: "ተክሌ ሀይሉ አዳነ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 3" },
+        { name: "መቅደስ ካሳሁን አደለ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 3" },
+        { name: "አስርሃም ወርቅነህ ንጉሴ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 5" },
+        { name: "ንፁህ አስተርአያ አደለ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 3" },
+        { name: "ናትናኤል ይነታው አስማው", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 3" },
+        { name: "ዮናስ አየለ ጌታ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 5" },
+        { name: "ቃልኪዳን ቃለ ጌታ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 11" },
+        { name: "ማር ሀይሉ አያሌው አዲስ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 7" },
+        { name: "አስናቀባይ ሞላ ጀምበር", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 5" },
+        { name: "ፅጌረዳ አባይ አለማየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 9" },
+        { name: "አስርሃም አባይ አለማየሁ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ሞት አለ አለማየሁ የኔሰው", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ስመኝው በለጠ አሞኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 5" },
+        { name: "ያስራስ አስርሃም ጌታቸው", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "ለታ ቃል ናታቸው ተስፋ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ሀና ፍቃዱ ጫኔ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "ጊዮን ዳሬ ተስፋው", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "መስከረት መርቆ ዳምጤ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ኤፍራስ ጤና ዲሞስ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 4" },
+        { name: "ፍቅር መለስ አስናቀ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 6" },
+        { name: "ቆምነገር ላቀናው ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 7" },
+        { name: "ደምስ ላቀናው ዳኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ያለባል ታችናው ዳኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ዳንኤል ወንድም አስጠሎ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 7" },
+        { name: "ላስትይት ወንድም አስጠሎ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "ማህዘገባ ያረስ ላላ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 7" },
+        { name: "ሀና መላኩ አስረስ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 7" },
+        { name: "አገሬ ታምራን ዘለለው", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 4" },
+        { name: "ቃልኪዳን ዳሬ ሀብታም", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 4" },
+        { name: "ዳዊት ተመስገን", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ሙሉአባይ ዳሬ ሀብታም", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "አዲነት አስረስ ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 7" },
+        { name: "ጤናሁን ጤናው ወዳጅ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "በትቃል ይካለኝ አልማው", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ሜንግስቱ ይታያል አስማማው", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ሰላም ዘውዱ አያላው ሙሉ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "በረከት ምስጋናው ሞላ አየለ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "ፋናው አያሌው ጌታ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 3" },
+        { name: "ሃላሁን እንዳለማየሁ ዳምጤ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ምስጋናው ጊዮን ሞላ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ሚካኤል መሃንት አለማየሁ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ለረከት ንጉስ አታም", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 2" },
+        { name: "ናትናኤል ሀብቴ ቃል", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 4" },
+        { name: "ስጦታ ማር ይመውቅ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "ማስተዋል ምሩ ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "ይቻለም ኤርስ ዋኜ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "ራህማት ራስ ቃኜ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 3" },
+        { name: "ቃልኪዳን ስምእነህ ሀይሉ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 3" },
+        { name: "ሞዕረት ሙሉጌታ ያለው", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 3" },
+        { name: "ራያት አፋይለው ፈንታ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 4" },
+        { name: "እግዚር ይገስ ተመስገን", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 5" },
+        { name: "ንላይ ይገስ ተመስገን", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 2" },
+        { name: "ህይወት ይገስ ተመስገን", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 2" },
+        { name: "አማኑኤል መንገሻ ጤናው", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "ሀና ለአና አስገነህ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ለረከት እንዳስማው አባው", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 1" },
+        { name: "ሂሩት ሀይሉ መኮንን", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ብርቱካን ዘውዱ መለስ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "አዲስ መኮንን ዋቅቱ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 7" },
+        { name: "ዮሐንስ ዳኜ ገንቱ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 3" },
+        { name: "ያለስ ጀምበር ቃል", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "አስርሃም ጀምበር ቃል", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "ትግስቱ አድናም ታደሰ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 4" },
+        { name: "አለላን አባው ፍሬው", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 5" },
+        { name: "ዲሞስ አባው ፍሬው", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "ደብረስ እንቻለው መኮንን", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 2" },
+        { name: "አስርሃም ሙሉት ፍቃዱ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 7" },
+        { name: "ፍቅር ጌታስንደል አንማው", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "የኔቀለን ይርጋ ታምሩ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 5" },
+        { name: "ማስተዋል አያሌው ብርሃኔ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 5" },
+        { name: "ሙሉነህ ላቀው መኮንን", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "ብርሃን ሃይለየሱስ አለማየሁ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ንፁህ አበባው እንቻለው", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 7" },
+        { name: "ገንቱ ላቀው አባታነህ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 5" },
+        { name: "በፍቃደማርያም መንግስቱ ሃላታ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 4" },
+        { name: "ሰላምን ንጉስ አታም", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 1" },
+        { name: "ራያት ቃለመላክ እንዳለ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ሀና ቃለመላክ እንዳለ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 1" },
+        { name: "ምስጋናው ፍሬው ሌሎች", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 7" },
+        { name: "ንጉስ አዘመራው ሙሉ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "መዝገቡ ተሻገር ጊዮን", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "ህፃና ዮሐንስ ኪንለ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ቃልማም ወንድምነህ ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "አስናቀላም ሀብቴ አንዳርጌ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 2" },
+        { name: "ትግስት ጊዮን አንዳስማው", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "መድሃኒት ንጉስ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "ስራለ መስቀለር ይነታው", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 10" },
+        { name: "ፍቅር ነጋ ዋኜ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "ትግስት ስናማው ሌሎች", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 7" },
+        { name: "አርጋንአልማናላው ሌሎች", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 3" },
+        { name: "ያስራስ አዳናው ጤና", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 6" },
+        { name: "ሀይማኖት ይነታው ሌሎች", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 10" },
+        { name: "አዳና አናጋው በታነህ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 12" },
+        { name: "አስራም ወንድምነህ ዳኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 3" },
+        { name: "አቅርስው ወንድምነህ ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "አረጋት መርቆ ዳምጤ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 3" },
+        { name: "ቃልኪዳን አንበስ ገበየሁ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 5" },
+        { name: "እንዳመቀ ባናማው ተራ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 7" },
+        { name: "ታዛ እንዳለ ዳኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 7" },
+        { name: "ቃልኪዳን ስመረ ፈጠነ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 2" },
+        { name: "ምንይልት ሞላ ላላ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 3" },
+        { name: "ሙሉነህ ቃል አያሌው", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 3" },
+        { name: "ሀይማኖት ይለለማው ቂን", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 5" },
+        { name: "ፀገነት አባይ አለማየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 3" },
+        { name: "ለረከት ተስፋ ፈጠነ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 6" },
+        { name: "ተመስገን ጊዮን አለ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 6" },
+        { name: "ሀብታም ንጉስ ተኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ምንይም ስመረ ፈጠነ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 4" },
+        { name: "ሀያት አስማው አስማማው", fanNumber: "-", gender: "ሴት", ageInfo: "03 / ልዩ" },
+        { name: "ላንታየሁ ሙሉነህ ሙሉ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 6" },
+        { name: "ናርዶስ ሜና አበበ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 5" },
+        { name: "አረጋ ዘነብ አንተ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 8" },
+        { name: "ዘበናይ እንዳለ ጌታነህ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 2" },
+        { name: "ይደነት አበራ ተመስገን", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 4" },
+        { name: "ላናይት ታምራን ላንታየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 3" },
+        { name: "መንገር ባይዳ ቃል", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 7" },
+        { name: "ሀና ሃሉን አያሌው አዲስ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 15" },
+        { name: "ወልደስፋ መስከረት እንዳማው", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "በላይነው አያሌው ይተፈር", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 5" },
+        { name: "ማስተዋል አያሌው ይተፈር", fanNumber: "-", gender: "ሴት", ageInfo: "03 / ቀጠሮ" },
+        { name: "አገር ይስይደለው መኮንን", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ይሁለት ይስይደለው መኮንን", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "ዳምጤ ባይ ቤተማርያም", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ተስፋሁን መላኩ", fanNumber: "-", gender: "ወንድ", ageInfo: "-" },
+        { name: "ተስፋሁን ስነወርቅ መላኩ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 4" },
+        { name: "ፅጌረዳ ዘውዱ ስምያነህ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "ስመኝ ማህተው ጊዮን", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 5" },
+        { name: "ትግስት ንጉስ ባይ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 3" },
+        { name: "ለረከት መለስ ቃል", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 5" },
+        { name: "ቃልኪዳን ታምራን ላንታየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "ቃልኪዳን ልቅናው አዲስ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 7" },
+        { name: "ትግስት ዳሬ ገበየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "ይተያል ሰለለ መኮንን", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "አስናቀ አዳነ ተመስገን", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 4" },
+        { name: "አስማ ፈንታ ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "ሀይማኖት ሰለለ መኮንን", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 10" },
+        { name: "ታዛ ዳምጤ ታደ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 4" },
+        { name: "ዘለለ ጌታ ሙሉ አዳም", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ያደለው እንዳው ገበየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 6" },
+        { name: "ቃልኪዳን ይለቀል ሊያን", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 2" },
+        { name: "ቤተልሄም ተስፋ በላይ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "ስላምን ልቅናው አባተ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "ለረከት ወርቅነህ አባተ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ለአቃል ምስሉ ጌታቸው", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 2" },
+        { name: "ዮናስ ስደግማቆል", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 3" },
+        { name: "ራያት ሞላ እንዳወቀ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ሳምራዊት ሰለለ አድማስ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "ትግስት ቀለ አስረስ አዲስ", fanNumber: "-", gender: "ሴት", ageInfo: "04 / 1" },
+        { name: "ዮሐንስ ማርማ ፋንታ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 4" },
+        { name: "ፍቅር ስማር ፋንታ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ሂሩት ሀብቴ አባታነህ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 8" },
+        { name: "አማኑኤል ባይ ስርነህ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "ቅዱስ ተራ እንዳወቀ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "ዩሌፍ ብርሃን አስሊል", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ብርቱካን ካሳሁን አደለ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "አለላ ይርጋ በላይ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 2" },
+        { name: "አስተባይ አንተ ተስፋ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 5" },
+        { name: "አንተ ዋር አለማየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 3" },
+        { name: "ሀሉን ስማቸው አለማየሁ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "የአምቤት አበበ ቆንበር", fanNumber: "-", gender: "ወንድ", ageInfo: "ፍሂው / 3" },
+        { name: "ምስጋና አባይ ብርሃኔ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 1" },
+        { name: "አማን እንዳለው ዘለለ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ዳንኤል አስናቀ አስረስ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ቤዛይት ጫኔ እንዳያን", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 2" },
+        { name: "ጊዮን መስለ ለያለ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 7" },
+        { name: "ሀና አገና ዲሞስ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 2" },
+        { name: "አስርሃም አዳነ መለስ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 9" },
+        { name: "ገነት አገና ዲሞስ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ቅድስት አገና ዲሞስ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "አድስ ንጉስ አገና ጊዮን", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 4" },
+        { name: "ያለህ ወረዳው ጫኔ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 6" },
+        { name: "አማኑኤል ወረዳው ጫኔ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 7" },
+        { name: "ሚዛነት ስምያነህ ጌታ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 3" },
+        { name: "ለልጅነት ታምራን ታደሰ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 2" },
+        { name: "ለደስታ ህይወት ታደሰ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 1" },
+        { name: "ትምርት አባታነህ ንላው", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 7" },
+        { name: "ህይወት መኮንን ዳንለ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ሄቦ ታቸው ለሃይለ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "ይካንገኝ ታቸው ንጉስ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "ፀሐይ ብርሃኑ ምስጋናው", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 6" },
+        { name: "ናትናኤል እንዳመቀ እንዳማው", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 1" },
+        { name: "መቅደስ አባይ እንዳለ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 1" },
+        { name: "ያለህ አፍሮ አገና ለያን", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 3" },
+        { name: "ቤዛይት ምሩ አባ እ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 9" },
+        { name: "ደምስ ሞላ ይመር", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ስመኝ መሃንት አሞኜ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 7" },
+        { name: "ያለባል መኮንን አምኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ለተስፋ ጀምበር አለሙ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ተመስገን አባይ ሃይሉ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ለረከት ምሩ ዳኜ", fanNumber: "-", gender: "ወንድ", ageInfo: "01 / 6" },
+        { name: "ቃልኪዳን አርድአት አባተ", fanNumber: "-", gender: "ሴት", ageInfo: "01 / 2" },
+        { name: "ገበየሁ ምስጋና ምሩ", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 3" },
+        { name: "በላይነህ ስምያነህ አለማው", fanNumber: "-", gender: "ወንድ", ageInfo: "02 / 1" },
+        { name: "ቃልኪዳን ምሩ ሞላ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "ቃልኪዳን አዳርስ ታደሰ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 3" },
+        { name: "ለረከት አዲላው ታደሰ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ቃልኪዳን ይቀለል ስምረ", fanNumber: "-", gender: "ሴት", ageInfo: "04 / 1" },
+        { name: "ታሪ አደለ አለማየሁ", fanNumber: "-", gender: "ወንድ", ageInfo: "04 / 1" },
+        { name: "ማር ቃል ጀምበር", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 1" },
+        { name: "ዘለለው ምስጋና ንጉስ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 1" },
+        { name: "ዳምጤ ታቸው", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 5" },
+        { name: "ምንይል ሀይማኖት ታደለ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 2" },
+        { name: "ዮናስ በላይ ላኜ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 2" },
+        { name: "መሠረት ይነታው ታደሰ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 7" },
+        { name: "ታምራት ታንታ ታደሰ", fanNumber: "-", gender: "ወንድ", ageInfo: "03 / 5" },
+        { name: "ትግስት አንተለው አለሙ", fanNumber: "-", gender: "ሴት", ageInfo: "03 / 7" },
+        { name: "ኤፍሬም እንዳለማው ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "1 / 4" },
+        { name: "ህይወት ሃይሉ ዳኜ", fanNumber: "-", gender: "ሴት", ageInfo: "02 / 4" }
+    ];
+
+    function buildInitialRecords() {
+        return RAW_IMPORT_RECORDS.slice(0, 222).map((rec, idx) => ({
+            teraNo: idx + 1,
+            name: rec.name,
+            fanNumber: rec.fanNumber || "-",
+            gender: rec.gender,
+            age: rec.ageInfo,
+            kebele: "አነደድ ወረዳ",
+            status: "መደበኛ",
+            education: "በትምህርት ላይ",
+            guardianName: "-",
+            phone: "-",
+            supportNote: "-"
+        }));
+    }
+
+    let dbRef = null;
+    let isAdmin = sessionStorage.getItem('isAdminLoggedIn') === 'true';
+    let childrenData = buildInitialRecords();
+
+    function applyAdminModeUI() {
+        const badge = document.getElementById('modeBadge');
+        const btn = document.getElementById('adminToggleBtn');
+        const panel = document.getElementById('adminPanel');
+        const exportBtn = document.getElementById('exportBtn');
+        const adminCols = document.querySelectorAll('.admin-col');
+
+        if (isAdmin) {
+            badge.textContent = "✏️ የአድሚን ሁኔታ (Edit Enabled - demeke)";
+            badge.classList.add('admin');
+            btn.textContent = "🔒 አድሚን ውጣ";
+            panel.style.display = "block";
+            exportBtn.style.display = "inline-block";
+            adminCols.forEach(el => el.style.display = "table-cell");
+        } else {
+            badge.textContent = "👁️ ለእይታ ብቻ (View Only)";
+            badge.classList.remove('admin');
+            btn.textContent = "🔑 አድሚን ግባ (Edit)";
+            panel.style.display = "none";
+            exportBtn.style.display = "none";
+            adminCols.forEach(el => el.style.display = "none");
+            cancelEdit();
+        }
+        displayData();
+    }
+
+    function handleAdminButton() {
+        if (isAdmin) {
+            sessionStorage.removeItem('isAdminLoggedIn');
+            isAdmin = false;
+            applyAdminModeUI();
+        } else {
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+    }
+
+    function closeLoginModal() {
+        document.getElementById('loginModal').style.display = 'none';
+    }
+
+    document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const u = document.getElementById('adminUser').value.trim();
+        const p = document.getElementById('adminPass').value.trim();
+        if (u === VALID_USER && p === VALID_PASS) {
+            sessionStorage.setItem('isAdminLoggedIn', 'true');
+            isAdmin = true;
+            closeLoginModal();
+            applyAdminModeUI();
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+        }
+    });
+
+    function initApp() {
+        const statusEl = document.getElementById('syncStatus');
+        applyAdminModeUI();
+
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(FIREBASE_CONFIG);
+            }
+            dbRef = firebase.database().ref('aneded_children');
+            dbRef.on('value', (snapshot) => {
+                const raw = snapshot.val();
+                if (raw && Object.keys(raw).length > 0) {
+                    childrenData = Object.entries(raw).slice(0, 222).map(([fbKey, item], idx) => ({
+                        ...item,
+                        _fbKey: fbKey,
+                        teraNo: idx + 1,
+                        fanNumber: item.fanNumber || "-"
+                    }));
+                    if (statusEl) statusEl.textContent = "☁️ ከ Firebase ዳታቤዝ የተጫነ (222 ህፃናት)";
+                } else {
+                    childrenData = buildInitialRecords();
+                    if (statusEl) statusEl.textContent = "📋 የተመዘገቡ መረጃዎች (222 ህፃናት)";
+                }
+                displayData();
+            }, () => {
+                if (statusEl) statusEl.textContent = "📋 የተመዘገቡ መረጃዎች (222 ህፃናት)";
+            });
+        } catch (err) {
+            if (statusEl) statusEl.textContent = "📋 የተመዘገቡ መረጃዎች (222 ህፃናት)";
+        }
+    }
+
+    function updateStats(list) {
+        document.getElementById('totalCount').innerText = list.length;
+        document.getElementById('maleCount').innerText = list.filter(c => c.gender === 'ወንድ').length;
+        document.getElementById('femaleCount').innerText = list.filter(c => c.gender === 'ሴት').length;
+        document.getElementById('ovcCount').innerText = list.filter(c => c.status && c.status !== 'መደበኛ').length;
+    }
+
+    function displayData(data = childrenData) {
+        const tableBody = document.getElementById('tableBody');
+        tableBody.innerHTML = '';
+
+        data.forEach((child, idx) => {
+            const realIndex = childrenData.indexOf(child);
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${child.teraNo || (idx + 1)}</strong></td>
+                <td><strong>${escapeHtml(child.name)}</strong></td>
+                <td class="fan-code">${escapeHtml(child.fanNumber || '-')}</td>
+                <td>${escapeHtml(child.gender)}</td>
+                <td>${escapeHtml(String(child.age || '-'))}</td>
+                <td>${escapeHtml(child.kebele || '-')}</td>
+                <td><span class="badge">${escapeHtml(child.status || 'መደበኛ')}</span></td>
+                <td>${escapeHtml(child.education || '-')}</td>
+                <td>${escapeHtml(child.guardianName || '-')}</td>
+                <td>${escapeHtml(child.phone || '-')}</td>
+                <td>${escapeHtml(child.supportNote || '-')}</td>
+                <td class="admin-col" style="display:${isAdmin ? 'table-cell' : 'none'}">
+                    <div class="action-btns">
+                        <button type="button" class="edit-btn" onclick="startEdit(${realIndex})">✏️ አርም</button>
+                        <button type="button" class="delete-btn" onclick="deleteChild(${realIndex})">አጥፋ</button>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+        updateStats(childrenData);
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function toggleCustomKebele() {
+        const select = document.getElementById('kebeleSelect');
+        const customInput = document.getElementById('customKebele');
+        if (select.value === 'OTHER') {
+            customInput.style.display = 'block';
+            customInput.required = true;
+        } else {
+            customInput.style.display = 'none';
+            customInput.required = false;
+            customInput.value = '';
+        }
+    }
+
+    function setKebeleField(val) {
+        const select = document.getElementById('kebeleSelect');
+        const customInput = document.getElementById('customKebele');
+        const opts = Array.from(select.options).map(o => o.value);
+        if (opts.includes(val)) {
+            select.value = val;
+            customInput.style.display = 'none';
+            customInput.required = false;
+            customInput.value = '';
+        } else {
+            select.value = 'OTHER';
+            customInput.style.display = 'block';
+            customInput.required = true;
+            customInput.value = val || '';
+        }
+    }
+
+    function getSelectedKebele() {
+        const select = document.getElementById('kebeleSelect');
+        return select.value === 'OTHER' ? document.getElementById('customKebele').value.trim() : select.value;
+    }
+
+    function startEdit(index) {
+        if (!isAdmin) return;
+        const child = childrenData[index];
+        if (!child) return;
+
+        document.getElementById('editIndex').value = index;
+        document.getElementById('editFirebaseKey').value = child._fbKey || '';
+        document.getElementById('childName').value = child.name || '';
+        document.getElementById('fanNumber').value = (child.fanNumber && child.fanNumber !== '-') ? child.fanNumber : '';
+        document.getElementById('gender').value = child.gender || '';
+        document.getElementById('age').value = child.age || '';
+        setKebeleField(child.kebele || 'አነደድ ወረዳ');
+        document.getElementById('status').value = child.status || 'መደበኛ';
+        document.getElementById('education').value = child.education || 'በትምህርት ላይ';
+        document.getElementById('guardianName').value = (child.guardianName && child.guardianName !== '-') ? child.guardianName : '';
+        document.getElementById('phone').value = (child.phone && child.phone !== '-') ? child.phone : '';
+        document.getElementById('supportNote').value = (child.supportNote && child.supportNote !== '-') ? child.supportNote : '';
+
+        document.getElementById('formTitle').textContent = `✏️ ማስተካከያ - ተ.ቁ ${child.teraNo || (index + 1)} (${child.name})`;
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.textContent = '💾 ለውጡን አስቀምጥ';
+        submitBtn.classList.add('editing');
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('childForm').reset();
+        document.getElementById('editIndex').value = '';
+        document.getElementById('editFirebaseKey').value = '';
+        document.getElementById('formTitle').textContent = '➕ አዲስ የህፃን መረጃ መመዝገቢያ / ማስተካከያ ቅጽ';
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.textContent = 'መረጃውን መዝግብ / አድስ';
+        submitBtn.classList.remove('editing');
+        document.getElementById('cancelEditBtn').style.display = 'none';
+        toggleCustomKebele();
+    }
+
+    document.getElementById('childForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!isAdmin) return;
+
+        const editIdxStr = document.getElementById('editIndex').value;
+        const fbKey = document.getElementById('editFirebaseKey').value;
+
+        const payload = {
+            name: document.getElementById('childName').value.trim(),
+            fanNumber: document.getElementById('fanNumber').value.trim() || '-',
+            gender: document.getElementById('gender').value,
+            age: document.getElementById('age').value.trim() || '-',
+            kebele: getSelectedKebele() || 'አነደድ ወረዳ',
+            status: document.getElementById('status').value,
+            education: document.getElementById('education').value,
+            guardianName: document.getElementById('guardianName').value.trim() || '-',
+            phone: document.getElementById('phone').value.trim() || '-',
+            supportNote: document.getElementById('supportNote').value.trim() || '-',
+            updatedAt: new Date().toISOString()
+        };
+
+        if (editIdxStr !== '') {
+            const idx = Number(editIdxStr);
+            const target = childrenData[idx];
+            const keyToUpdate = fbKey || (target && target._fbKey);
+            if (dbRef && keyToUpdate) {
+                dbRef.child(keyToUpdate).update(payload).then(() => {
+                    cancelEdit();
+                    alert('መረጃው በ Firebase ተስተካክሏል!');
+                });
+            } else {
+                childrenData[idx] = { ...target, ...payload };
+                cancelEdit();
+                displayData();
+                alert('መረጃው ተስተካክሏል!');
+            }
+        } else {
+            if (childrenData.length >= 222) {
+                alert('ዝርዝሩ 222 ህፃናት ላይ ደርሷል፤ ነባር መረጃን በ "✏️ አርም" ማስተካከል ይችላሉ።');
+                return;
+            }
+            if (dbRef) {
+                dbRef.push(payload).then(() => {
+                    cancelEdit();
+                    alert('መረጃው በ Firebase ተመዝግቧል!');
+                });
+            } else {
+                childrenData.push({ ...payload, teraNo: childrenData.length + 1 });
+                cancelEdit();
+                displayData();
+            }
+        }
+    });
+
+    function deleteChild(index) {
+        if (!isAdmin) return;
+        if (!confirm('ይህንን መረጃ ማጥፋት እርግጠኛ ነዎት?')) return;
+        const target = childrenData[index];
+        if (dbRef && target && target._fbKey) {
+            dbRef.child(target._fbKey).remove();
+        } else {
+            childrenData.splice(index, 1);
+            childrenData.forEach((c, i) => c.teraNo = i + 1);
+            displayData();
+        }
+    }
+
+    function searchChild() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = childrenData.filter(child =>
+            String(child.teraNo || '').includes(query) ||
+            String(child.name || '').toLowerCase().includes(query) ||
+            String(child.fanNumber || '').toLowerCase().includes(query) ||
+            String(child.kebele || '').toLowerCase().includes(query) ||
+            String(child.status || '').toLowerCase().includes(query) ||
+            String(child.guardianName || '').toLowerCase().includes(query)
+        );
+        displayData(filtered);
+    }
+
+    function exportToCSV() {
+        if (!isAdmin) return;
+        const headers = ['ተ.ቁ', 'የህፃኑ ሙሉ ስም', 'የብሔራዊ መታወቂያ (FAN ቁጥር)', 'ፆታ', 'ዕድሜ/ክፍል', 'ቀበሌ', 'የህፃኑ ሁኔታ', 'የትምህርት ሁኔታ', 'የአሳዳጊ ስም', 'ስልክ', 'ማስታወሻ'];
+        const rows = childrenData.map((child, idx) => [
+            child.teraNo || (idx + 1),
+            `"${String(child.name || '').replace(/"/g, '""')}"`,
+            `"${String(child.fanNumber || '-').replace(/"/g, '""')}"`,
+            `"${String(child.gender || '').replace(/"/g, '""')}"`,
+            `"${String(child.age || '').replace(/"/g, '""')}"`,
+            `"${String(child.kebele || '').replace(/"/g, '""')}"`,
+            `"${String(child.status || '').replace(/"/g, '""')}"`,
+            `"${String(child.education || '').replace(/"/g, '""')}"`,
+            `"${String(child.guardianName || '').replace(/"/g, '""')}"`,
+            `"${String(child.phone || '').replace(/"/g, '""')}"`,
+            `"${String(child.supportNote || '').replace(/"/g, '""')}"`
+        ]);
+        const csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Aneded_Woreda_Children_222_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    initApp();
+</script>
+
+</body>
+</html>
